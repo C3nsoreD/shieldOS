@@ -6,9 +6,7 @@ ID=53484c44	# MBR disk id; root= uses it, so the kernel can only pick this card
 P=$(mktemp /var/tmp/part.XXXXXX); trap 'rm -f "$P" "$P.conf"' EXIT
 cp --sparse=always build/rootfs.ext4 "$P"
 cat > "$P.conf" <<C
-timeout 30
 default shieldos
-menu title shieldOS
 label shieldos
 	menu label Debian 13, Linux 7.2
 	kernel /boot/zImage
