@@ -1,0 +1,12 @@
+[Unit]
+Description=USB serial console and network over the micro-USB port
+After=systemd-remount-fs.service
+ConditionPathExists=!/run/shield-in-vm
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/sbin/shield-usb-gadget
+
+[Install]
+WantedBy=multi-user.target

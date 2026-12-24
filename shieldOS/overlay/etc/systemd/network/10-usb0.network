@@ -1,0 +1,11 @@
+[Match]
+Name=usb0
+
+[Network]
+Address=192.168.76.1/24
+DHCPServer=yes
+
+[DHCPServer]
+# A link to the PC only: do not become its default route or name server
+EmitRouter=no
+EmitDNS=no

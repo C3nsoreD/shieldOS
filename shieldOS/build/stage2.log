@@ -1,0 +1,13 @@
+[    0.018787] CPU0: Spectre v2: firmware did not set auxiliary control register IBE bit, system vulnerable
+[    0.125964] /cpus/cpu@0 missing clock-frequency property
+[    0.126278] /cpus/cpu@1 missing clock-frequency property
+[    0.126315] /cpus/cpu@2 missing clock-frequency property
+[    0.126349] /cpus/cpu@3 missing clock-frequency property
+[    0.273562] CPU1: Spectre v2: firmware did not set auxiliary control register IBE bit, system vulnerable
+[    0.280172] CPU2: Spectre v2: firmware did not set auxiliary control register IBE bit, system vulnerable
+[    0.284584] CPU3: Spectre v2: firmware did not set auxiliary control register IBE bit, system vulnerable
+insmod: can't insert '/m.ko': No such device
++ export DEBIAN_FRONTEND=noninteractive LC_ALL=C PATH=/usr/sbin:/usr/bin:/sbin:/bin
++ [ -d /debootstrap ]
++ /debootstrap/debootstrap --second-stage
+I: Installing core packages...
