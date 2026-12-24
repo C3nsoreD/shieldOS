@@ -386,3 +386,47 @@ I: Configuring cloud-guest-utils...
 I: Configuring libngtcp2-crypto-gnutls8:armhf...
 I: Configuring openssh-sftp-server...
 I: Configuring openssh-server...
+I: Configuring libcurl3t64-gnutls:armhf...
+I: Configuring network-manager...
+I: Configuring libc-bin...
+I: Configuring ca-certificates...
+I: Base system installed successfully.
++ cat
++ ip link set lo up
++ ip link set eth0 up
++ ip addr add 10.0.2.15/24 dev eth0
++ ip route add default via 10.0.2.2
++ rm -f /etc/resolv.conf
++ echo nameserver 10.0.2.3
++ apt-get update
+0% [Working]0% [Connected to debian.map.fastly.net (151.101.130.132)] [Connected to securit                                                                               Hit:1 https://deb.debian.org/debian trixie InRelease
+                                                                               0% [Waiting for headers]                        Get:2 https://deb.debian.org/debian trixie-updates InRelease [47.3 kB]
+                        Get:3 https://security.debian.org/debian-security trixie-security InRelease [43.4 kB]
+                        0% [Working]0% [Working]0% [Working]            Get:4 https://deb.debian.org/debian trixie/main Translation-en [6486 kB]
+0% [4 Translation-en 0 B/6486 kB 0%]0% [4 Translation-en 1490 kB/6486 kB 23%]57% [4 Translation-en 3928 kB/6486 kB 61%]                                          Get:5 https://security.debian.org/debian-security trixie-security/main armhf Packages [281 kB]
+61% [4 Translation-en 4276 kB/6486 kB 66%] [5 Packages 0 B/281 kB 0%]                                                                     87% [4 Translation-en 6274 kB/6486 kB 97%]89% [5 Packages store 0 B] [4 Translation-en 6405 kB/6486 kB 99%] [Waiting for                                                                                89% [5 Packages store 0 B] [Waiting for headers]                                                Get:6 https://security.debian.org/debian-security trixie-security/main Translation-en [190 kB]
+90% [5 Packages store 0 B] [6 Translation-en 64.9 kB/190 kB 34%]                                                                92% [5 Packages store 0 B] [Waiting for headers]                                                Get:7 https://deb.debian.org/debian trixie-updates/main armhf Packages [1108 B]
+92% [5 Packages store 0 B] [7 Packages 1108 B/1108 B 100%]                                                          92% [5 Packages store 0 B]                          Get:8 https://deb.debian.org/debian trixie-updates/main Translation-en [1032 B]
+92% [5 Packages store 0 B] [8 Translation-en 1032 B/1032 B 100%]                                                                92% [5 Packages store 0 B]                          93% [Working]93% [4 Translation-en store 0 B]93% [4 Translation-en store 0 B]93% [4 Translation-en store 0 B]93% [4 Translation-en store 0 B]93% [4 Translation-en store 0 B]93% [4 Translation-en store 0 B]                                   1136 kB/s 0s93% [4 Translation-en store 0 B]                                   1136 kB/s 0s93% [4 Translation-en store 0 B]                                   1136 kB/s 0s95% [Working]                                                      1136 kB/s 0s95% [6 Translation-en store 0 B]                                   1136 kB/s 0s97% [Working]                                                      1136 kB/s 0s97% [7 Packages store 0 B]                                         1136 kB/s 0s98% [Working]                                                      1136 kB/s 0s98% [8 Translation-en store 0 B]                                   1136 kB/s 0s100% [Working]                                                     1136 kB/s 0s                                                                               Fetched 7050 kB in 8s (932 kB/s)
+Reading package lists... 0%Reading package lists... 0%Reading package lists... 0%Reading package lists... 2%Reading package lists... 6%Reading package lists... 12%Reading package lists... 18%Reading package lists... 24%Reading package lists... 29%Reading package lists... 35%Reading package lists... 39%Reading package lists... 43%Reading package lists... 47%Reading package lists... 51%Reading package lists... 56%Reading package lists... 58%Reading package lists... 58%Reading package lists... 72%Reading package lists... 92%Reading package lists... 96%Reading package lists... 96%Reading package lists... 96%Reading package lists... 96%Reading package lists... 96%Reading package lists... 96%Reading package lists... 98%Reading package lists... 98%Reading package lists... 99%Reading package lists... 99%Reading package lists... Done
++ apt-get -y dist-upgrade
+Reading package lists... 0%Reading package lists... 100%Reading package lists... Done
+Building dependency tree... 0%Building dependency tree... 0%Building dependency tree... 50%Building dependency tree... 50%Building dependency tree... 66%Building dependency tree... 95%Building dependency tree... Done
+Calculating upgrade... 0%Calculating upgrade... 10%Calculating upgrade... Done
+The following packages will be upgraded:
+  dbus dbus-bin dbus-daemon dbus-session-bus-common dbus-system-bus-common
+  libc-bin libc-l10n libc6 libdbus-1-3 libgssapi-krb5-2 libk5crypto3 libkrb5-3
+  libkrb5support0 libssl3t64 libzstd1 locales login.defs openssl
+  openssl-provider-legacy passwd sudo wpasupplicant
+22 upgraded, 0 newly installed, 0 to remove and 0 not upgraded.
+Need to get 17.2 MB of archives.
+After this operation, 26.6 kB of additional disk space will be used.
+0% [Working]0% [Connected to security.debian.org (151.101.66.132)]                                                      Get:1 https://security.debian.org/debian-security trixie-security/main armhf libc6 armhf 2.41-12+deb13u6 [2259 kB]
+                                                      0% [1 libc6 7000 B/2259 kB 0%]                              11% [Working]             Get:2 https://security.debian.org/debian-security trixie-security/main armhf libc-bin armhf 2.41-12+deb13u6 [527 kB]
+11% [2 libc-bin 0 B/527 kB 0%]                              15% [Waiting for headers]                         Get:3 https://security.debian.org/debian-security trixie-security/main armhf dbus-session-bus-common all 1.16.6-0+deb13u1 [55.1 kB]
+15% [3 dbus-session-bus-common 55.1 kB/55.1 kB 100%]                                                    16% [Working]             Get:4 https://security.debian.org/debian-security trixie-security/main armhf dbus-daemon armhf 1.16.6-0+deb13u1 [149 kB]
+16% [4 dbus-daemon 64.9 kB/149 kB 44%]                                      18% [Waiting for headers]                         Get:5 https://security.debian.org/debian-security trixie-security/main armhf dbus-bin armhf 1.16.6-0+deb13u1 [81.1 kB]
+18% [5 dbus-bin 46.7 kB/81.1 kB 58%]                                    19% [Working]             Get:6 https://security.debian.org/debian-security trixie-security/main armhf dbus-system-bus-common all 1.16.6-0+deb13u1 [56.4 kB]
+19% [6 dbus-system-bus-common 30.4 kB/56.4 kB 54%]                                                  20% [Working]             Get:7 https://security.debian.org/debian-security trixie-security/main armhf dbus armhf 1.16.6-0+deb13u1 [71.9 kB]
+20% [7 dbus 38.9 kB/71.9 kB 54%]                                21% [Working]             Get:8 https://security.debian.org/debian-security trixie-security/main armhf libdbus-1-3 armhf 1.16.6-0+deb13u1 [158 kB]
+21% [8 libdbus-1-3 31.9 kB/158 kB 20%]                                      
