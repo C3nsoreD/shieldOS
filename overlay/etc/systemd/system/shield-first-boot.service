@@ -1,0 +1,11 @@
+[Unit]
+Description=First boot setup
+Before=ssh.service
+ConditionPathExists=!/var/lib/shield-first-boot.done
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/shield-first-boot
+
+[Install]
+WantedBy=multi-user.target

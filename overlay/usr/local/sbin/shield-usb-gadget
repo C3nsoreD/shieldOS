@@ -1,0 +1,25 @@
+#!/bin/sh
+# USB device mode on the micro-USB port: a serial console and a network link.
+set -eu
+G=/sys/kernel/config/usb_gadget/shield
+mountpoint -q /sys/kernel/config || mount -t configfs none /sys/kernel/config
+[ -d "$G" ] && exit 0
+mkdir "$G"; cd "$G"
+echo 0x1d6b > idVendor; echo 0x0104 > idProduct	# Linux Foundation composite gadget
+echo 0xEF > bDeviceClass; echo 2 > bDeviceSubClass; echo 1 > bDeviceProtocol
+mkdir strings/0x409
+cut -c1-16 /etc/machine-id > strings/0x409/serialnumber
+echo shieldOS > strings/0x409/manufacturer
+echo "SHIELD Tablet" > strings/0x409/product
+mkdir -p configs/c.1/strings/0x409; echo "Serial + network" > configs/c.1/strings/0x409/configuration
+mkdir functions/ncm.usb0 functions/acm.GS0
+echo 02:53:48:49:45:01 > functions/ncm.usb0/dev_addr
+echo 02:53:48:49:45:02 > functions/ncm.usb0/host_addr
+ln -s functions/ncm.usb0 configs/c.1/; ln -s functions/acm.GS0 configs/c.1/
+# The controller can show up a little after boot
+for i in $(seq 30); do
+	udc=$(ls /sys/class/udc | head -n1)
+	[ -n "$udc" ] && { echo "$udc" > UDC; exit 0; }
+	sleep 1
+done
+echo "no USB device controller found" >&2; exit 1

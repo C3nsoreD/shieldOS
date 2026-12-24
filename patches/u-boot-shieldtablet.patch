@@ -1,0 +1,551 @@
+diff --git a/arch/arm/dts/Makefile b/arch/arm/dts/Makefile
+index 22f10c8e..2bf173a7 100644
+--- a/arch/arm/dts/Makefile
++++ b/arch/arm/dts/Makefile
+@@ -106,6 +106,7 @@ dtb-$(CONFIG_ARCH_TEGRA) += \
+ 	tegra114-nvidia-tegratab.dtb \
+ 	tegra124-apalis.dtb \
+ 	tegra124-jetson-tk1.dtb \
++	tegra124-nvidia-shieldtablet-vendor.dtb \
+ 	tegra124-nyan-big.dtb \
+ 	tegra124-cei-tk1-som.dtb \
+ 	tegra124-venice2.dtb \
+diff --git a/arch/arm/dts/tegra-u-boot.dtsi b/arch/arm/dts/tegra-u-boot.dtsi
+index c200f2d3..8acb5294 100644
+--- a/arch/arm/dts/tegra-u-boot.dtsi
++++ b/arch/arm/dts/tegra-u-boot.dtsi
+@@ -6,6 +6,7 @@
+ #define U_BOOT_OFFSET 0
+ #endif
+ 
++#ifndef CONFIG_TEGRA_VENDOR_CHAINLOAD	/* no SPL to package */
+ / {
+ 	binman {
+ 		multiple-images;
+@@ -63,3 +64,4 @@
+ 		};
+ 	};
+ };
++#endif
+diff --git a/arch/arm/dts/tegra124-nvidia-shieldtablet-vendor.dts b/arch/arm/dts/tegra124-nvidia-shieldtablet-vendor.dts
+new file mode 100644
+index 00000000..71e4df5c
+--- /dev/null
++++ b/arch/arm/dts/tegra124-nvidia-shieldtablet-vendor.dts
+@@ -0,0 +1,209 @@
++// SPDX-License-Identifier: GPL-2.0
++/dts-v1/;
++
++#include <dt-bindings/input/input.h>
++#include "tegra124.dtsi"
++
++/*
++ * U-Boot's view of the SHIELD Tablet when started by the vendor bootloader.
++ * Only what U-Boot needs is described; pins that are not mentioned stay the
++ * way the vendor bootloader left them. Board facts are taken from the Linux
++ * port at https://github.com/JordanViknar/linux-nvidia-shieldtablet
++ */
++/ {
++	model = "NVIDIA SHIELD Tablet (vendor bootloader)";
++	compatible = "nvidia,shieldtablet", "nvidia,tegra124";
++
++	chosen {
++		#address-cells = <1>;
++		#size-cells = <1>;
++		ranges;
++
++		stdout-path = &uartd;
++
++		/* Panel, backlight and scanout were set up by the bootloader */
++		framebuffer@ad012000 {
++			compatible = "simple-framebuffer";
++			reg = <0xad012000 0x8e8000>;
++			width = <1200>;
++			height = <1920>;
++			stride = <(1216 * 4)>;
++			format = "a8b8g8r8";
++		};
++	};
++
++	aliases {
++		i2c0 = &pwr_i2c;
++
++		mmc0 = &sdmmc4; /* eMMC */
++		mmc1 = &sdmmc3; /* uSD slot */
++
++		usb0 = &usb1;
++	};
++
++	memory {
++		device_type = "memory";
++		reg = <0x80000000 0x7d800000>;
++	};
++
++	pinmux@70000868 {
++		pinctrl-names = "default";
++		pinctrl-0 = <&state_default>;
++
++		state_default: pinmux {
++			keys {
++				nvidia,pins = "kb_col0_pq0",
++						"kb_col6_pq6",
++						"kb_col7_pq7";
++				nvidia,function = "rsvd2";
++				nvidia,pull = <TEGRA_PIN_PULL_UP>;
++				nvidia,tristate = <TEGRA_PIN_DISABLE>;
++				nvidia,enable-input = <TEGRA_PIN_ENABLE>;
++			};
++
++			sdmmc3-clk {
++				nvidia,pins = "sdmmc3_clk_pa6";
++				nvidia,function = "sdmmc3";
++				nvidia,pull = <TEGRA_PIN_PULL_NONE>;
++				nvidia,tristate = <TEGRA_PIN_DISABLE>;
++				nvidia,enable-input = <TEGRA_PIN_ENABLE>;
++			};
++
++			sdmmc3-cmd {
++				nvidia,pins = "sdmmc3_cmd_pa7",
++						"sdmmc3_dat0_pb7",
++						"sdmmc3_dat1_pb6",
++						"sdmmc3_dat2_pb5",
++						"sdmmc3_dat3_pb4",
++						"sdmmc3_clk_lb_out_pee4",
++						"sdmmc3_clk_lb_in_pee5",
++						"sdmmc3_cd_n_pv2";
++				nvidia,function = "sdmmc3";
++				nvidia,pull = <TEGRA_PIN_PULL_UP>;
++				nvidia,tristate = <TEGRA_PIN_DISABLE>;
++				nvidia,enable-input = <TEGRA_PIN_ENABLE>;
++			};
++
++			usd-pwr {
++				nvidia,pins = "kb_row0_pr0";
++				nvidia,function = "rsvd4";
++				nvidia,pull = <TEGRA_PIN_PULL_NONE>;
++				nvidia,tristate = <TEGRA_PIN_DISABLE>;
++				nvidia,enable-input = <TEGRA_PIN_DISABLE>;
++			};
++		};
++	};
++
++	uartd: serial@70006300 {
++		status = "okay";
++	};
++
++	pwr_i2c: i2c@7000d000 {
++		status = "okay";
++		clock-frequency = <400000>;
++
++		/* Texas Instruments TPS65913 PMIC */
++		pmic: tps65913@58 {
++			compatible = "ti,tps65913";
++			reg = <0x58>;
++
++			interrupts = <GIC_SPI 86 IRQ_TYPE_LEVEL_HIGH>;
++			#interrupt-cells = <2>;
++			interrupt-controller;
++
++			ti,system-power-controller;
++
++			pmic {
++				compatible = "ti,tps65913-pmic";
++
++				regulators {
++					vdd_1v8: smps8 {
++						regulator-name = "vdd_1v8";
++						regulator-min-microvolt = <1800000>;
++						regulator-max-microvolt = <1800000>;
++						regulator-always-on;
++						regulator-boot-on;
++					};
++
++					vdd_snsr: smps9 {
++						regulator-name = "vdd_snsr";
++						regulator-min-microvolt = <3300000>;
++						regulator-max-microvolt = <3300000>;
++						regulator-always-on;
++						regulator-boot-on;
++					};
++
++					vddio_sdmmc3: ldo9 {
++						regulator-name = "vddio_sdmmc3";
++						regulator-min-microvolt = <3300000>;
++						regulator-max-microvolt = <3300000>;
++						regulator-always-on;
++						regulator-boot-on;
++					};
++
++					avdd_usb: ldousb {
++						regulator-name = "avdd_usb";
++						regulator-min-microvolt = <3300000>;
++						regulator-max-microvolt = <3300000>;
++						regulator-always-on;
++						regulator-boot-on;
++					};
++				};
++			};
++		};
++	};
++
++	sdmmc3: mmc@700b0400 {
++		status = "okay";
++		bus-width = <4>;
++
++		cd-gpios = <&gpio TEGRA_GPIO(V, 2) GPIO_ACTIVE_LOW>;
++		power-gpios = <&gpio TEGRA_GPIO(R, 0) GPIO_ACTIVE_HIGH>;
++
++		vmmc-supply = <&vdd_snsr>;
++		vqmmc-supply = <&vddio_sdmmc3>;
++	};
++
++	sdmmc4: mmc@700b0600 {
++		status = "okay";
++		bus-width = <8>;
++		non-removable;
++
++		vmmc-supply = <&vdd_snsr>;
++		vqmmc-supply = <&vdd_1v8>;
++	};
++
++	usb1: usb@7d000000 {
++		status = "okay";
++		dr_mode = "otg";
++	};
++
++	clk32k_in: clock-32k {
++		compatible = "fixed-clock";
++		#clock-cells = <0>;
++		clock-frequency = <32768>;
++		clock-output-names = "ref-oscillator";
++	};
++
++	gpio-keys {
++		compatible = "gpio-keys";
++
++		key-power {
++			label = "Power";
++			gpios = <&gpio TEGRA_GPIO(Q, 0) GPIO_ACTIVE_LOW>;
++			linux,code = <KEY_ENTER>;
++		};
++
++		key-volume-down {
++			label = "Volume Down";
++			gpios = <&gpio TEGRA_GPIO(Q, 7) GPIO_ACTIVE_LOW>;
++			linux,code = <KEY_DOWN>;
++		};
++
++		key-volume-up {
++			label = "Volume Up";
++			gpios = <&gpio TEGRA_GPIO(Q, 6) GPIO_ACTIVE_LOW>;
++			linux,code = <KEY_UP>;
++		};
++	};
++};
+diff --git a/arch/arm/mach-tegra/Kconfig b/arch/arm/mach-tegra/Kconfig
+index 32cdfebf..47f7e5ab 100644
+--- a/arch/arm/mach-tegra/Kconfig
++++ b/arch/arm/mach-tegra/Kconfig
+@@ -73,11 +73,11 @@ config TEGRA_NO_BPMP
+ 
+ config TEGRA_ARMV7_COMMON
+ 	bool "Tegra 32-bit common options"
+-	select BINMAN
++	select BINMAN if !TEGRA_VENDOR_CHAINLOAD
+ 	select CPU_V7A
+ 	select PINCTRL
+ 	select PINCTRL_TEGRA
+-	select SPL
++	select SPL if !TEGRA_VENDOR_CHAINLOAD
+ 	select SPL_BOARD_INIT if SPL
+ 	select SPL_DM if SPL
+ 	select SPL_PINCTRL if SPL
+@@ -186,6 +186,27 @@ config TEGRA_SUPPORT_NON_SECURE
+ 	  Certain impossible actions will be skipped if the CPU is in NS mode,
+ 	  such as ARM architectural timer initialization.
+ 
++config TEGRA_VENDOR_CHAINLOAD
++	bool "U-Boot is started by the vendor bootloader"
++	depends on TEGRA124
++	select SKIP_LOWLEVEL_INIT
++	select TEGRA_SUPPORT_NON_SECURE
++	help
++	  Build U-Boot to be started in place of the kernel by the vendor's
++	  own bootloader, whose secure monitor stays resident. No SPL is
++	  built, the PLLs and the clocks feeding the display are left as the
++	  vendor bootloader set them up so that its framebuffer keeps being
++	  scanned out, and the firmware carve-out at the top of RAM is neither
++	  used by U-Boot nor reported to the operating system.
++
++config TEGRA_VENDOR_CARVEOUT_BASE
++	hex "Start of the vendor firmware carve-out"
++	depends on TEGRA_VENDOR_CHAINLOAD
++	default 0xfd800000
++	help
++	  Everything from this address up to 4 GiB belongs to the vendor
++	  firmware (secure OS, TSEC, LP0 vector, crash log).
++
+ config CI_UDC_HAS_HOSTPC
+ 	def_bool y
+ 	depends on CI_UDC && !TEGRA20
+diff --git a/arch/arm/mach-tegra/board2.c b/arch/arm/mach-tegra/board2.c
+index 1763f95a..98c67f57 100644
+--- a/arch/arm/mach-tegra/board2.c
++++ b/arch/arm/mach-tegra/board2.c
+@@ -206,7 +206,7 @@ void gpio_early_init(void) __attribute__((weak, alias("__gpio_early_init")));
+ 
+ int board_early_init_f(void)
+ {
+-#if IS_ENABLED(CONFIG_TEGRA_CLKRST)
++#if IS_ENABLED(CONFIG_TEGRA_CLKRST) && !IS_ENABLED(CONFIG_TEGRA_VENDOR_CHAINLOAD)
+ 	if (!clock_early_init_done())
+ 		clock_early_init();
+ #endif
+@@ -320,6 +320,9 @@ static ulong carveout_size(void)
+ {
+ #ifdef CONFIG_ARM64
+ 	return SZ_512M;
++#elif defined(CONFIG_TEGRA_VENDOR_CARVEOUT_BASE)
++	/* Takes priority: the vendor's secure world is the one that is running */
++	return 0 - CONFIG_TEGRA_VENDOR_CARVEOUT_BASE;
+ #elif defined(CONFIG_ARMV7_SECURE_RESERVE_SIZE)
+ 	// BASE+SIZE might not == 4GB. If so, we want the carveout to cover
+ 	// from BASE to 4GB, not BASE to BASE+SIZE.
+diff --git a/arch/arm/mach-tegra/clock.c b/arch/arm/mach-tegra/clock.c
+index 4f0cc19d..fda22b2e 100644
+--- a/arch/arm/mach-tegra/clock.c
++++ b/arch/arm/mach-tegra/clock.c
+@@ -603,6 +603,9 @@ unsigned clock_get_rate(enum clock_id clkid)
+ 	if (clkid != CLOCK_ID_PERIPH)
+ #endif
+ 		divm <<= (base >> pllinfo->p_shift) & pllinfo->p_mask;
++	/* A PLL the previous bootloader never set up */
++	if (!divm)
++		return 0;
+ 	do_div(rate, divm);
+ 	return rate;
+ }
+@@ -822,6 +825,13 @@ void clock_init(void)
+ 		periph_id = periph_clk_init_table[i].periph_id;
+ 		parent = periph_clk_init_table[i].parent_clock_id;
+ 
++		/* Switching these would upset the display that is already on */
++		if (IS_ENABLED(CONFIG_TEGRA_VENDOR_CHAINLOAD) &&
++		    (periph_id == PERIPH_ID_HOST1X ||
++		     periph_id == PERIPH_ID_DISP1 ||
++		     periph_id == PERIPH_ID_PWM))
++			continue;
++
+ 		source = get_periph_clock_source(periph_id, parent, &mux_bits,
+ 						 &divider_bits);
+ 		clock_ll_set_source_bits(periph_id, mux_bits, source);
+diff --git a/arch/arm/mach-tegra/tegra124/Kconfig b/arch/arm/mach-tegra/tegra124/Kconfig
+index a62b055f..44622047 100644
+--- a/arch/arm/mach-tegra/tegra124/Kconfig
++++ b/arch/arm/mach-tegra/tegra124/Kconfig
+@@ -44,6 +44,11 @@ config TARGET_NYAN_BIG
+ 	  PMIC. The retail name is the Acer Chromebook 13 CB5-311-T7NN
+ 	  (13.3-inch HD, NVIDIA Tegra K1, 2GB).
+ 
++config TARGET_SHIELDTABLET
++	bool "NVIDIA Tegra124 SHIELD Tablet"
++	select BOARD_LATE_INIT
++	select TEGRA_VENDOR_CHAINLOAD
++
+ config TARGET_VENICE2
+ 	bool "NVIDIA Tegra124 Venice2"
+ 	select BOARD_LATE_INIT
+@@ -56,6 +61,7 @@ config SYS_SOC
+ source "board/cei/cei-tk1-som/Kconfig"
+ source "board/nvidia/jetson-tk1/Kconfig"
+ source "board/nvidia/nyan-big/Kconfig"
++source "board/nvidia/shieldtablet/Kconfig"
+ source "board/nvidia/venice2/Kconfig"
+ source "board/toradex/apalis-tk1/Kconfig"
+ source "board/xiaomi/mocha/Kconfig"
+diff --git a/board/nvidia/shieldtablet/Kconfig b/board/nvidia/shieldtablet/Kconfig
+new file mode 100644
+index 00000000..7e9210eb
+--- /dev/null
++++ b/board/nvidia/shieldtablet/Kconfig
+@@ -0,0 +1,13 @@
++if TARGET_SHIELDTABLET
++
++config SYS_BOARD
++	default "shieldtablet"
++
++config SYS_VENDOR
++	default "nvidia"
++
++config TEGRA_BOARD_STRING
++	string "Default Tegra board name"
++	default "NVIDIA SHIELD Tablet"
++
++endif
+diff --git a/board/nvidia/shieldtablet/Makefile b/board/nvidia/shieldtablet/Makefile
+new file mode 100644
+index 00000000..b4408a96
+--- /dev/null
++++ b/board/nvidia/shieldtablet/Makefile
+@@ -0,0 +1,3 @@
++# SPDX-License-Identifier: GPL-2.0
++
++obj-y += shieldtablet.o
+diff --git a/board/nvidia/shieldtablet/shieldtablet.c b/board/nvidia/shieldtablet/shieldtablet.c
+new file mode 100644
+index 00000000..bfcb7016
+--- /dev/null
++++ b/board/nvidia/shieldtablet/shieldtablet.c
+@@ -0,0 +1,59 @@
++// SPDX-License-Identifier: GPL-2.0+
++/*
++ * NVIDIA SHIELD Tablet (TN8, P1761), started by the vendor bootloader.
++ */
++
++#include <env.h>
++#include <fdt_support.h>
++#include <stdio.h>
++#include <linux/libfdt.h>
++#include <linux/sizes.h>
++#include <linux/types.h>
++#include <asm/arch/tegra.h>
++#include <asm/arch-tegra/ap.h>
++#include <asm/arch-tegra/sys_proto.h>
++
++/* Left right below the image by the entry shim, together with r2 */
++#define HANDOFF_MAGIC	0x44494853
++
++/*
++ * The vendor bootloader describes the firmware carve-outs, the framebuffer
++ * and the board to its kernel on the command line. Downstream (L4T/Android)
++ * kernels need that, so offer it to extlinux.conf as ${vendor_bootargs}.
++ */
++static void import_vendor_bootargs(void)
++{
++	const u32 *handoff = (const u32 *)(CONFIG_TEXT_BASE - 8);
++	const void *fdt;
++	const char *args;
++	int node, len;
++
++	if (handoff[0] != HANDOFF_MAGIC)
++		return;
++
++	/* Below U-Boot, so in RAM and not yet overwritten by loading files */
++	if (handoff[1] < NV_PA_SDRAM_BASE || handoff[1] & 3 ||
++	    handoff[1] > CONFIG_TEXT_BASE - SZ_1M)
++		return;
++
++	fdt = (const void *)(uintptr_t)handoff[1];
++	if (fdt_check_header(fdt) || fdt_totalsize(fdt) > SZ_1M)
++		return;
++
++	node = fdt_path_offset(fdt, "/chosen");
++	args = fdt_getprop(fdt, node, "bootargs", &len);
++	if (args && len > 1 && !args[len - 1])
++		env_set("vendor_bootargs", args);
++}
++
++void nvidia_board_late_init(void)
++{
++	/*
++	 * Everything about this port assumes that the vendor's secure monitor
++	 * is resident, so make it obvious when that is not the case.
++	 */
++	if (!tegra_cpu_is_non_secure())
++		printf("Warning: running in secure mode, PSCI will not work\n");
++
++	import_vendor_bootargs();
++}
+diff --git a/board/nvidia/shieldtablet/shieldtablet.env b/board/nvidia/shieldtablet/shieldtablet.env
+new file mode 100644
+index 00000000..18e434f5
+--- /dev/null
++++ b/board/nvidia/shieldtablet/shieldtablet.env
+@@ -0,0 +1,17 @@
++button_cmd_0_name=Volume Down
++button_cmd_0=bootmenu
++
++/* Try the microSD card, then eMMC. There is no network or USB boot. */
++shield_boot=setenv boot_targets mmc1 mmc0;
++	bootflow scan -lbH;
++	echo No bootable extlinux.conf found;
++	bootmenu
++
++bootmenu_0=Boot Linux (microSD, then eMMC)=run shield_boot
++bootmenu_1=Mount microSD on PC=usb start && ums 0 mmc 1; bootmenu
++bootmenu_2=Fastboot (RAM boot only)=fastboot usb 0; bootmenu
++bootmenu_3=Hardware info=bdinfo; mmc list; mmc dev 1; mmc info; pause; bootmenu
++bootmenu_4=Reboot=reset
++bootmenu_5=Reboot to RCM/APX=enterrcm
++bootmenu_6=Power off=poweroff
++bootmenu_delay=-1
+diff --git a/configs/shieldtablet_defconfig b/configs/shieldtablet_defconfig
+new file mode 100644
+index 00000000..e0cfd84f
+--- /dev/null
++++ b/configs/shieldtablet_defconfig
+@@ -0,0 +1,64 @@
++CONFIG_ARM=y
++CONFIG_ARCH_TEGRA=y
++CONFIG_TEXT_BASE=0x88100000
++CONFIG_SYS_MALLOC_LEN=0x2500000
++CONFIG_ENV_SOURCE_FILE="shieldtablet"
++CONFIG_NR_DRAM_BANKS=2
++CONFIG_ENV_SIZE=0x3000
++CONFIG_DEFAULT_DEVICE_TREE="tegra124-nvidia-shieldtablet-vendor"
++CONFIG_SYS_LOAD_ADDR=0x82000000
++CONFIG_TEGRA124=y
++# CONFIG_TEGRA_DISCONNECT_UDC_ON_BOOT is not set
++CONFIG_TARGET_SHIELDTABLET=y
++CONFIG_TEGRA_ENABLE_UARTD=y
++CONFIG_BUTTON_CMD=y
++CONFIG_BOOTSTD_FULL=y
++CONFIG_BOOTDELAY=0
++CONFIG_AUTOBOOT_KEYED=y
++CONFIG_AUTOBOOT_KEYED_CTRLC=y
++CONFIG_BOOTCOMMAND="run shield_boot"
++CONFIG_SYS_PBSIZE=2086
++CONFIG_SYS_PROMPT="SHIELD Tablet # "
++# CONFIG_CMD_BOOTEFI_BOOTMGR is not set
++CONFIG_CMD_BOOTMENU=y
++# CONFIG_CMD_IMI is not set
++CONFIG_CMD_GPIO=y
++CONFIG_CMD_GPT=y
++CONFIG_CMD_I2C=y
++CONFIG_CMD_MMC=y
++CONFIG_CMD_POWEROFF=y
++CONFIG_CMD_USB=y
++CONFIG_CMD_USB_MASS_STORAGE=y
++CONFIG_CMD_UMS_ABORT_KEYED=y
++CONFIG_CMD_PAUSE=y
++CONFIG_CMD_REGULATOR=y
++# CONFIG_ENV_IS_IN_MMC is not set
++CONFIG_ENV_IS_NOWHERE=y
++CONFIG_USB_FUNCTION_FASTBOOT=y
++CONFIG_FASTBOOT_BUF_ADDR=0x91000000
++CONFIG_FASTBOOT_BUF_SIZE=0x10000000
++# CONFIG_FASTBOOT_FLASH is not set
++CONFIG_PALMAS_GPIO=y
++CONFIG_SYS_I2C_TEGRA=y
++CONFIG_BUTTON_KEYBOARD=y
++CONFIG_DM_PMIC=y
++CONFIG_PMIC_PALMAS=y
++CONFIG_DM_REGULATOR=y
++CONFIG_DM_REGULATOR_FIXED=y
++CONFIG_DM_REGULATOR_PALMAS=y
++CONFIG_SYS_NS16550=y
++CONFIG_SYSRESET_PALMAS=y
++CONFIG_USB=y
++CONFIG_USB_EHCI_HCD=y
++CONFIG_USB_EHCI_TEGRA=y
++CONFIG_USB_KEYBOARD=y
++CONFIG_USB_GADGET=y
++CONFIG_USB_GADGET_MANUFACTURER="NVIDIA"
++CONFIG_USB_GADGET_VENDOR_NUM=0x18d1
++CONFIG_USB_GADGET_PRODUCT_NUM=0xd00d
++CONFIG_CI_UDC=y
++CONFIG_VIDEO=y
++# CONFIG_VIDEO_FONT_8X16 is not set
++CONFIG_VIDEO_FONT_16X32=y
++# CONFIG_VIDEO_LOGO is not set
++CONFIG_VIDEO_SIMPLE=y

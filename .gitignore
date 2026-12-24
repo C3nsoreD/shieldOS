@@ -1,0 +1,12 @@
+/out/
+/build/
+/u-boot/
+/linux/
+/firmware/
+/rootfs-config/
+/reference/
+__pycache__/
+.DS_Store
+LOGIN.txt
+*.img
+*.img.xz
